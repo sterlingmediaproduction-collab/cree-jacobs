@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CREE. — Lost in the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,300;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --red: #c8302a;
+  --red-deep: #8b1e1a;
+  --white: #f5f3ef;
+  --off-white: #ece9e3;
+  --black: #111010;
+  --near-black: #1a1918;
+  --green: #1a3d2a;
+  --muted: #8a8580;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--white);
+  color: var(--black);
+  font-family: 'DM Mono', monospace;
+  overflow-x: hidden;
+  cursor: none;
+}
+.cursor {
+  position: fixed; width: 8px; height: 8px;
+  background: var(--red); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .15s, height .15s;
+}
+.cursor-ring {
+  position: fixed; width: 32px; height: 32px;
+  border: 1px solid rgba(200,48,42,0.4); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 100; opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2rem 5rem;
+}
+nav::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 5rem; right: 5rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0,0,0,0.08), transparent);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; font-weight: 900; letter-spacing: 0.25em;
+  color: var(--black); text-decoration: none;
+}
+.nav-links { display: flex; gap: 3rem; list-style: none; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+  transition: color .25s;
+}
+.nav-links a:hover { color: var(--red); }
+
+/* HERO */
+.hero {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+.hero-left {
+  background: var(--white);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 5rem 6rem;
+  position: relative; z-index: 2;
+}
+.hero-left::after {
+  content: '';
+  position: absolute; top: 0; right: 0; bottom: 0; width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.06) 30%, rgba(0,0,0,0.06) 70%, transparent);
+}
+.hero-eyebrow {
+  font-size: 0.55rem; letter-spacing: 0.45em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+}
+.hero-eyebrow::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--green); }
+.hero-name {
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  font-size: clamp(6rem, 11vw, 9rem); line-height: 0.85;
+  letter-spacing: -0.02em; color: var(--black);
+  margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp 0.9s ease 0.35s forwards;
+}
+.hero-name .dot { color: var(--red); }
+.hero-ep-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-style: italic; font-weight: 300; color: var(--green);
+  letter-spacing: 0.05em; margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards;
+}
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  background: var(--black); color: var(--white); text-decoration: none;
+  font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+  padding: 1rem 2rem; width: fit-content;
+  transition: background .3s, transform .3s;
+  opacity: 0; animation: fadeUp 0.8s ease 0.65s forwards;
+}
+.hero-cta:hover { background: var(--red); transform: translateY(-2px); }
+.hero-right { position: relative; overflow: hidden; }
+.hero-right img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; animation: fadeIn 1.2s ease 0.1s forwards;
+}
+.hero-red-line {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: var(--red); z-index: 10;
+}
+.hero-scroll {
+  position: absolute; bottom: 3rem; right: 5rem;
+  font-size: 0.5rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--muted); writing-mode: vertical-rl;
+  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+  z-index: 20;
+}
+.hero-scroll::after {
+  content: ''; width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* MARQUEE */
+.marquee { overflow: hidden; background: var(--black); }
+.marquee-track {
+  display: flex; animation: marquee 22s linear infinite; white-space: nowrap;
+}
+.marquee-item {
+  font-family: 'Cormorant Garamond', serif; font-size: 0.85rem;
+  font-style: italic; color: rgba(245,243,239,0.4); letter-spacing: 0.15em;
+  padding: 1rem 2.5rem; display: inline-flex; align-items: center; gap: 2.5rem;
+}
+.sep { color: var(--red); font-style: normal; font-size: 0.45rem; }
+
+/* EP SECTION */
+.ep-section {
+  background: var(--white); padding: 8rem 5rem; position: relative;
+}
+.ep-section::before {
+  content: 'EP';
+  position: absolute; top: 2rem; right: 3rem;
+  font-family: 'Playfair Display', serif; font-size: 16rem; font-weight: 900;
+  color: rgba(0,0,0,0.025); line-height: 1; pointer-events: none;
+}
+.stag {
+  font-size: 0.5rem; letter-spacing: 0.5em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.stag::before { content: ''; width: 20px; height: 1px; background: var(--green); }
+.ep-grid {
+  display: grid; grid-template-columns: 460px 1fr; gap: 7rem; align-items: start;
+}
+.ep-cover { position: relative; }
+.ep-cover img {
+  width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.12);
+}
+.ep-badge-out {
+  position: absolute; bottom: -1px; left: -1px;
+  background: var(--red); color: #fff;
+  font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase;
+  padding: 0.5rem 1.25rem;
+}
+.ep-badge-label {
+  position: absolute; top: -1px; right: -1px;
+  background: var(--green); color: rgba(255,255,255,0.7);
+  font-size: 0.45rem; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 0.4rem 1rem;
+}
+.ep-content h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 4.5vw, 3.8rem); font-weight: 700;
+  line-height: 1.05; color: var(--black); margin-bottom: 0.5rem;
+}
+.ep-content h2 em { font-style: italic; color: var(--green); }
+.ep-meta {
+  font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3rem;
+}
+.tracklist { list-style: none; margin-bottom: 2.5rem; }
+.track {
+  display: grid; grid-template-columns: 2.5rem 1fr auto;
+  align-items: center; gap: 1rem;
+  padding: 1.1rem 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+  cursor: pointer; transition: padding-left .25s, border-color .25s;
+  position: relative;
+}
+.track::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--red); transform: scaleY(0); transform-origin: bottom;
+  transition: transform .25s;
+}
+.track:hover { padding-left: 0.75rem; border-bottom-color: rgba(200,48,42,0.2); }
+.track:hover::before { transform: scaleY(1); }
+.track:hover .tn { color: var(--red); }
+.track:hover .tname { color: var(--red); }
+.tn { font-size: 0.55rem; color: rgba(0,0,0,0.2); letter-spacing: 0.1em; transition: color .25s; }
+.tname {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.15rem;
+  font-weight: 500; color: var(--black); transition: color .25s;
+}
+.tlink {
+  font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+  opacity: 0; transition: opacity .25s, color .25s;
+}
+.track:hover .tlink { opacity: 1; color: var(--red); }
+.stream-btn {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  border: 1.5px solid var(--black); padding: 0.9rem 2rem;
+  color: var(--black); text-decoration: none;
+  font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+  transition: all .3s;
+}
+.stream-btn:hover { background: var(--black); color: var(--white); }
+
+/* ABOUT */
+.about-section {
+  background: var(--black); padding: 8rem 5rem; position: relative; overflow: hidden;
+}
+.about-section::before {
+  content: 'CREE.';
+  position: absolute; bottom: -4rem; left: -2rem;
+  font-family: 'Playfair Display', serif; font-size: 20rem; font-weight: 900;
+  color: rgba(255,255,255,0.02); line-height: 1; pointer-events: none;
+  white-space: nowrap;
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1.5fr; gap: 7rem; align-items: center;
+}
+.about-visual { position: relative; }
+.about-inner {
+  aspect-ratio: 3/4; background: var(--near-black);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.about-inner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(200,48,42,0.12), transparent 60%);
+}
+.about-inner svg { width: 180px; opacity: 0.2; position: relative; z-index: 2; }
+.about-caption {
+  position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+  font-size: 0.45rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); white-space: nowrap; z-index: 3;
+}
+.about-frame {
+  position: absolute; inset: 0.75rem;
+  border: 1px solid rgba(200,48,42,0.2); pointer-events: none; z-index: 4;
+}
+.about-sideline {
+  position: absolute; left: -1px; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--red) 30%, var(--red) 70%, transparent);
+}
+.about-text .stag { color: rgba(245,243,239,0.45); }
+.about-text .stag::before { background: rgba(245,243,239,0.45); }
+.about-text h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 700;
+  line-height: 1.15; color: var(--white); margin-bottom: 2rem;
+}
+.about-text h2 em { font-style: italic; color: var(--red); }
+.about-text p {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.15rem;
+  line-height: 1.9; color: rgba(245,243,239,0.6);
+  font-weight: 300; margin-bottom: 1.5rem;
+}
+.about-text p em { font-style: italic; color: rgba(245,243,239,0.9); }
+.influences { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.08); }
+.inf-label {
+  font-size: 0.5rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: rgba(245,243,239,0.3); margin-bottom: 1rem;
+}
+.inf-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.itag {
+  font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.1); padding: 0.4rem 0.9rem;
+  color: rgba(245,243,239,0.4); transition: all .25s;
+}
+.itag:hover { border-color: var(--red); color: var(--red); }
+
+/* RED BAND */
+.red-band {
+  background: var(--red); padding: 3rem 5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.rband-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.2rem, 2.5vw, 2rem); font-style: italic;
+  color: rgba(255,255,255,0.9);
+}
+.rband-link {
+  font-size: 0.55rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: rgba(255,255,255,0.7); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 0.2rem;
+  transition: color .25s, border-color .25s;
+}
+.rband-link:hover { color: #fff; border-color: #fff; }
+
+/* CONTACT */
+.contact-section {
+  background: var(--off-white); padding: 8rem 5rem; text-align: center;
+}
+.contact-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700;
+  color: var(--black); margin-bottom: 1rem;
+}
+.contact-section h2 em { font-style: italic; color: var(--red); }
+.contact-section p {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  color: var(--muted); margin-bottom: 2.5rem;
+}
+.cemail {
+  font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--black); text-decoration: none;
+  border-bottom: 1.5px solid var(--red); padding-bottom: 0.2rem;
+  transition: color .25s;
+}
+.cemail:hover { color: var(--red); }
+.socials {
+  display: flex; justify-content: center; gap: 3rem; margin-top: 4rem;
+}
+.socials a {
+  font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color .25s;
+}
+.socials a:hover { color: var(--red); }
+
+/* FOOTER */
+footer {
+  background: var(--black); padding: 2rem 5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.flogo {
+  font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 900;
+  color: rgba(245,243,239,0.5); letter-spacing: 0.2em;
+}
+.fmeta { font-size: 0.45rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,243,239,0.25); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; } to { opacity:1; }
+}
+@keyframes pulse {
+  0%,100% { opacity:0.4; } 50% { opacity:1; }
+}
+@keyframes marquee {
+  0% { transform:translateX(0); } 100% { transform:translateX(-50%); }
+}
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+@media (max-width: 960px) {
+  nav { padding: 1.5rem 2rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { display: none; }
+  .hero-left { padding: 6rem 2rem 5rem; }
+  .ep-section, .about-section, .contact-section { padding: 5rem 2rem; }
+  .red-band { padding: 2.5rem 2rem; flex-direction: column; gap: 1.5rem; text-align: center; }
+  .ep-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-inner { aspect-ratio: 3/2; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a class="nav-logo" href="#">CREE.</a>
+  <ul class="nav-links">
+    <li><a href="#ep">Music</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">R&B · Johannesburg</div>
+    <h1 class="hero-name">CREE<span class="dot">.</span></h1>
+    <p class="hero-ep-title">Lost in the World — EP out now</p>
+    <a href="https://open.spotify.com/album/2GFooMyKR2m46rS03wJJWP" target="_blank" class="hero-cta">Stream Now →</a>
+  </div>
+  <div class="hero-right">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAARC" alt="Lost in the World EP" />
+  </div>
+  <div class="hero-red-line"></div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="marquee-item">Asking <span class="sep">◆</span></span>
+    <span class="marquee-item">Soft Place <span class="sep">◆</span></span>
+    <span class="marquee-item">Unraveling <span class="sep">◆</span></span>
+    <span class="marquee-item">Out Of My League <span class="sep">◆</span></span>
+    <span class="marquee-item">Numb Season <span class="sep">◆</span></span>
+    <span class="marquee-item">Lost in the World <span class="sep">◆</span></span>
+    <span class="marquee-item">Asking <span class="sep">◆</span></span>
+    <span class="marquee-item">Soft Place <span class="sep">◆</span></span>
+    <span class="marquee-item">Unraveling <span class="sep">◆</span></span>
+    <span class="marquee-item">Out Of My League <span class="sep">◆</span></span>
+    <span class="marquee-item">Numb Season <span class="sep">◆</span></span>
+    <span class="marquee-item">Lost in the World <span class="sep">◆</span></span>
+  </div>
+</div>
+
+<!-- EP SECTION -->
+<section class="ep-section" id="ep">
+  <div class="stag reveal">Latest Project</div>
+  <div class="ep-grid">
+    <div class="ep-cover reveal">
+      <img id="albumArtEP" alt="Lost in the World EP Cover" />
+      <span class="ep-badge-out">Out Now · 2026</span>
+      <span class="ep-badge-label">Ember Records</span>
+    </div>
+    <div class="ep-content reveal">
+      <h2>Lost in the<br/><em>World</em></h2>
+      <p class="ep-meta">6 Tracks · 28 Min · R&B · 2026</p>
+      <ul class="tracklist">
+        <li class="track"><span class="tn">01</span><span class="tname">Asking</span><a class="tlink" href="https://open.spotify.com/track/6Rc9ENRyuvX5JViFpkSKzr" target="_blank">Play ↗</a></li>
+        <li class="track"><span class="tn">02</span><span class="tname">Soft Place</span><a class="tlink" href="https://open.spotify.com/track/7BwsSa2LBZcoeras0bXieQ" target="_blank">Play ↗</a></li>
+        <li class="track"><span class="tn">03</span><span class="tname">Unraveling</span><a class="tlink" href="https://open.spotify.com/track/07VcxEuo4NyWHEgMxCYUMB" target="_blank">Play ↗</a></li>
+        <li class="track"><span class="tn">04</span><span class="tname">Out Of My League</span><a class="tlink" href="https://open.spotify.com/track/5W9UUnPeZDSZneminnkmMs" target="_blank">Play ↗</a></li>
+        <li class="track"><span class="tn">05</span><span class="tname">Numb Season</span><a class="tlink" href="https://open.spotify.com/track/7tc3xO9bZUPCXTi2EBIRXr" target="_blank">Play ↗</a></li>
+        <li class="track"><span class="tn">06</span><span class="tname">Lost in the World</span><a class="tlink" href="https://open.spotify.com/track/13NxtoQUg8IMzdchF2571O" target="_blank">Play ↗</a></li>
+      </ul>
+      <a href="https://open.spotify.com/album/2GFooMyKR2m46rS03wJJWP" target="_blank" class="stream-btn">♫ &nbsp;Listen on Spotify</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-inner">
+        <div class="about-frame"></div>
+        <svg viewBox="0 0 200 350" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <path d="M20 120 Q20 30 100 25 Q180 30 180 120 Z" fill="rgba(200,48,42,0.6)" />
+          <path d="M100 25 L100 280" stroke="rgba(200,48,42,0.5)" stroke-width="3"/>
+          <path d="M20 120 Q60 100 100 25" stroke="rgba(200,48,42,0.3)" stroke-width="1.5" fill="none"/>
+          <path d="M180 120 Q140 100 100 25" stroke="rgba(200,48,42,0.3)" stroke-width="1.5" fill="none"/>
+          <path d="M55 117 Q75 85 100 25" stroke="rgba(200,48,42,0.2)" stroke-width="1" fill="none"/>
+          <path d="M145 117 Q125 85 100 25" stroke="rgba(200,48,42,0.2)" stroke-width="1" fill="none"/>
+          <circle cx="100" cy="285" r="5" fill="rgba(200,48,42,0.4)"/>
+          <ellipse cx="100" cy="310" rx="50" ry="12" fill="rgba(200,48,42,0.1)" />
+        </svg>
+        <span class="about-caption">Identity Withheld · JHB, ZA</span>
+      </div>
+      <div class="about-sideline"></div>
+    </div>
+    <div class="about-text">
+      <div class="stag reveal">The Artist</div>
+      <h2 class="reveal">Let the music<br/><em>speak first.</em></h2>
+      <p class="reveal">Cree is a 21-year-old R&B artist from Johannesburg, South Africa. His debut EP <em>Lost in the World</em> is a meditation on vulnerability, longing, and the quiet search for belonging — six tracks built from the city's late-night pulse.</p>
+      <p class="reveal">Choosing to remain faceless — drawing inspiration from H.E.R's early mystique — Cree lets the music carry the weight. No face, no filters, just feeling. Every track is an unguarded moment.</p>
+      <p class="reveal">Rooted in the smooth tradition of <em>Chris Brown</em> and the tender soul of <em>Bryson Tiller</em>, Cree carves his own lane: R&B that sounds like Johannesburg at 2am — soft edges, burning underneath.</p>
+      <div class="influences reveal">
+        <div class="inf-label">Influenced by</div>
+        <div class="inf-tags">
+          <span class="itag">Chris Brown</span>
+          <span class="itag">Bryson Tiller</span>
+          <span class="itag">H.E.R</span>
+          <span class="itag">Johannesburg</span>
+          <span class="itag">R&B</span>
+          <span class="itag">Ember Records</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RED BAND -->
+<div class="red-band">
+  <p class="rband-text">"Lost in the World" — out everywhere now.</p>
+  <a href="https://open.spotify.com/album/2GFooMyKR2m46rS03wJJWP" target="_blank" class="rband-link">Stream the EP ↗</a>
+</div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="stag reveal" style="justify-content:center;">Get In Touch</div>
+  <h2 class="reveal">Work with <em>Cree.</em></h2>
+  <p class="reveal">Bookings · Features · Collaborations</p>
+  <a class="cemail reveal" href="mailto:contact@creemusicsa.com">contact@creemusicsa.com</a>
+  <div class="socials reveal">
+    <a href="https://open.spotify.com/artist/5Cz3JUoMgUkqF11mgU3CuF" target="_blank">Spotify</a>
+    <a href="#" target="_blank">Instagram</a>
+    <a href="#" target="_blank">TikTok</a>
+    <a href="#" target="_blank">Apple Music</a>
+  </div>
+</section>
+
+<footer>
+  <span class="flogo">CREE.</span>
+  <span class="fmeta">© 2026 Ember Records · Johannesburg, SA</span>
+  <span class="fmeta">Lost in the World — Out Now</span>
+</footer>
+
+<script>
+// Load album art from file system
+const artSrc = '/mnt/user-data/uploads/Lost_in_the_World.jpg';
+document.querySelector('.hero-right img').src = artSrc;
+document.getElementById('albumArtEP').src = artSrc;
+
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+});
+(function animateRing(){
+  rx += (mx-rx)*0.1; ry += (my-ry)*0.1;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='16px'; cursor.style.height='16px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='8px'; cursor.style.height='8px'; });
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
